@@ -18,7 +18,7 @@ type Tab = "deposit" | "withdraw" | "goal";
 export default function Home() {
   const wallet = useWallet();
   const vault  = useVault(wallet.address, wallet.signer, wallet.provider);
-  const [activeTab, setActiveTab] = useState<Tab>("deposit");
+  const [activeTab, setActiveTab] = useState<Tab>("goal");
   // ── Hydration guard: render nothing wallet-related until client mounts ──────
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
@@ -264,9 +264,9 @@ function Dashboard({
   setActiveTab: (t: Tab) => void;
 }) {
   const tabs: { id: Tab; label: string; icon: string }[] = [
+    { id: "goal",     label: "Set Goal", icon: "🎯" },
     { id: "deposit",  label: "Deposit",  icon: "↓" },
     { id: "withdraw", label: "Withdraw", icon: "↑" },
-    { id: "goal",     label: "Set Goal", icon: "🎯" },
   ];
 
   // Total deposited across both tokens (denominated as strings, purely display)
@@ -276,7 +276,20 @@ function Dashboard({
   return (
     <div className="space-y-6">
 
-      {/* ── Summary bar ── */}
+      {/* ── Vault not deployed warning ── */}
+      {!vault.isVaultDeployed && (
+        <div className="flex items-start gap-3 rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-3.5">
+          <span className="mt-0.5 text-base">⚠️</span>
+          <div className="text-sm">
+            <p className="font-semibold text-amber-300 mb-0.5">Vault contract not found on-chain</p>
+            <p className="text-amber-400/70 text-xs leading-relaxed">
+              The vault address is set but no contract code exists there. Deploy the contract first, then update{" "}
+              <code className="rounded bg-amber-500/10 border border-amber-500/20 px-1 font-mono text-[11px]">NEXT_PUBLIC_VAULT_ADDRESS</code>{" "}
+              in <code className="rounded bg-amber-500/10 border border-amber-500/20 px-1 font-mono text-[11px]">.env.local</code> and restart the dev server.
+            </p>
+          </div>
+        </div>
+      )}
       <div className="rounded-2xl border border-white/5 bg-gradient-to-r from-slate-900 to-slate-900/50 px-5 py-4">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

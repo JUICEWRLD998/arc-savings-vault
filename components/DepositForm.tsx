@@ -109,6 +109,63 @@ export default function DepositForm({
           </button>
         </div>
 
+        {/* ── 2-step process explanation ── */}
+        <div className="rounded-xl border border-slate-700/60 bg-slate-800/30 p-3">
+          <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">How depositing works</p>
+          <div className="flex items-center gap-2">
+            {/* Step 1 */}
+            <div className={`flex items-center gap-2 flex-1 rounded-lg px-2.5 py-2 border transition-all ${
+              txStatus.state === "approving"
+                ? "border-emerald-500/40 bg-emerald-500/10"
+                : txStatus.state === "pending" || txStatus.state === "success"
+                ? "border-slate-700/40 bg-slate-800/20 opacity-50"
+                : "border-slate-700/40 bg-slate-800/20"
+            }`}>
+              <div className={`flex-shrink-0 h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-bold border ${
+                txStatus.state === "approving"
+                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  : txStatus.state === "pending" || txStatus.state === "success"
+                  ? "border-slate-600 bg-slate-700 text-slate-400"
+                  : "border-slate-600 text-slate-500"
+              }`}>
+                {txStatus.state === "pending" || txStatus.state === "success" ? "✓" : "1"}
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-300">Approve</p>
+                <p className="text-[10px] text-slate-500">Allow vault to spend</p>
+              </div>
+            </div>
+
+            <span className="text-slate-700 text-xs flex-shrink-0">→</span>
+
+            {/* Step 2 */}
+            <div className={`flex items-center gap-2 flex-1 rounded-lg px-2.5 py-2 border transition-all ${
+              txStatus.state === "pending"
+                ? "border-emerald-500/40 bg-emerald-500/10"
+                : txStatus.state === "success"
+                ? "border-green-500/30 bg-green-500/10"
+                : "border-slate-700/40 bg-slate-800/20"
+            }`}>
+              <div className={`flex-shrink-0 h-5 w-5 rounded-full flex items-center justify-center text-[10px] font-bold border ${
+                txStatus.state === "pending"
+                  ? "border-emerald-500 bg-emerald-500 text-white"
+                  : txStatus.state === "success"
+                  ? "border-green-500 bg-green-500 text-white"
+                  : "border-slate-600 text-slate-500"
+              }`}>
+                {txStatus.state === "success" ? "✓" : "2"}
+              </div>
+              <div>
+                <p className="text-[11px] font-semibold text-slate-300">Deposit</p>
+                <p className="text-[10px] text-slate-500">Transfer to vault</p>
+              </div>
+            </div>
+          </div>
+          <p className="text-[10px] text-slate-600 mt-2">
+            MetaMask will open twice. The first popup only charges gas — your {selectedToken} moves on the second.
+          </p>
+        </div>
+
         {validationError && (
           <p className="text-xs text-red-400">{validationError}</p>
         )}
@@ -134,10 +191,6 @@ export default function DepositForm({
             `Approve & Deposit ${selectedToken}`
           )}
         </button>
-
-        <p className="text-xs text-slate-600 text-center">
-          Two MetaMask prompts may appear — one to approve, one to deposit.
-        </p>
       </form>
     </div>
   );

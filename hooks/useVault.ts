@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useCallback } from "react";
-import { Contract, parseUnits, formatUnits, MaxUint256 } from "ethers";
+import { Contract, parseUnits, formatUnits } from "ethers";
 import type { JsonRpcSigner, BrowserProvider } from "ethers";
 import SavingsVaultABI from "@/contracts/SavingsVault.json";
 import ERC20ABI from "@/contracts/ERC20.json";
@@ -33,6 +33,7 @@ export interface VaultHookReturn {
   usdcData: TokenData;
   eurcData: TokenData;
   txStatus: TxStatus;
+  isVaultDeployed: boolean;
   deposit:  (tokenAddress: string, amount: string) => Promise<void>;
   withdraw: (tokenAddress: string, amount: string) => Promise<void>;
   setGoal:  (tokenAddress: string, amount: string) => Promise<void>;
@@ -57,10 +58,19 @@ export function useVault(
   const [usdcData, setUsdcData] = useState<TokenData>(EMPTY_TOKEN);
   const [eurcData, setEurcData] = useState<TokenData>(EMPTY_TOKEN);
   const [txStatus, setTxStatus] = useState<TxStatus>({ state: "idle" });
+  const [isVaultDeployed, setIsVaultDeployed] = useState(true);
 
   // ─── Read balances ───────────────────────────────────────────────────────────
   const refresh = useCallback(async () => {
     if (!address || !provider || !VAULT_ADDRESS) return;
+
+    // Check that the vault contract actually has bytecode
+    const code = await provider.getCode(VAULT_ADDRESS).catch(() => "0x");
+    if (code === "0x") {
+      setIsVaultDeployed(false);
+      return;
+    }
+    setIsVaultDeployed(true);
 
     // Each call falls back to 0n so a missing/undeployed contract doesn't crash the UI
     const safe = async (p: Promise<bigint>) => { try { return await p; } catch { return BigInt(0); } };
@@ -120,10 +130,10 @@ export function useVault(
         const vault      = new Contract(VAULT_ADDRESS, SavingsVaultABI, signer);
         const signerAddr = await signer.getAddress();
 
-        // Approve if needed
+        // Approve the exact amount needed (only if current allowance is insufficient)
         const allowance: bigint = await token.allowance(signerAddr, VAULT_ADDRESS);
         if (allowance < amountWei) {
-          const approveTx = await token.approve(VAULT_ADDRESS, MaxUint256);
+          const approveTx = await token.approve(VAULT_ADDRESS, amountWei);
           await approveTx.wait();
         }
 
@@ -182,7 +192,7 @@ export function useVault(
 
   const clearTx = useCallback(() => setTxStatus({ state: "idle" }), []);
 
-  return { usdcData, eurcData, txStatus, deposit, withdraw, setGoal, refresh, clearTx };
+  return { usdcData, eurcData, txStatus, isVaultDeployed, deposit, withdraw, setGoal, refresh, clearTx };
 }
 
 // ─── Error Parser ─────────────────────────────────────────────────────────────
