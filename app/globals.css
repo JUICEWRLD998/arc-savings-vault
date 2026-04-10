@@ -1,9 +1,15 @@
 @import "tailwindcss";
 
-/* ── Force dark mode globally ─────────────────────────────────────────────── */
+/* ── Theme tokens ─────────────────────────────────────────────────────────── */
 :root {
   --background: #020617;   /* slate-950 */
   --foreground: #f1f5f9;   /* slate-100 */
+}
+
+html[data-theme="light"],
+body[data-theme="light"] {
+  --background: #f8fafc;   /* slate-50 */
+  --foreground: #0f172a;   /* slate-900 */
 }
 
 @theme inline {
@@ -20,6 +26,88 @@ body {
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body[data-theme="dark"],
+body:not([data-theme]) {
+  background-color: #020617;
+  color: #f1f5f9;
+}
+
+body[data-theme="light"] {
+  background-color: #f8fafc;
+  color: #0f172a;
+}
+
+/* ── Light theme utility overrides for existing Tailwind classes ─────────── */
+body[data-theme="light"] .bg-slate-950,
+body[data-theme="light"] .bg-slate-950\/80 {
+  background-color: #f8fafc !important;
+}
+
+body[data-theme="light"] .bg-slate-900\/80,
+body[data-theme="light"] .bg-slate-900\/70,
+body[data-theme="light"] .bg-slate-900\/60,
+body[data-theme="light"] .bg-slate-900\/50,
+body[data-theme="light"] .bg-slate-900\/40,
+body[data-theme="light"] .bg-slate-900\/30,
+body[data-theme="light"] .bg-slate-900 {
+  background-color: #ffffff !important;
+}
+
+body[data-theme="light"] .bg-slate-800,
+body[data-theme="light"] .bg-slate-800\/80,
+body[data-theme="light"] .bg-slate-800\/60,
+body[data-theme="light"] .bg-slate-800\/40,
+body[data-theme="light"] .bg-slate-800\/30,
+body[data-theme="light"] .bg-slate-800\/20 {
+  background-color: #e2e8f0 !important;
+}
+
+body[data-theme="light"] .bg-slate-700,
+body[data-theme="light"] .bg-slate-700\/60,
+body[data-theme="light"] .bg-slate-700\/40,
+body[data-theme="light"] .bg-slate-700\/20 {
+  background-color: #cbd5e1 !important;
+}
+
+body[data-theme="light"] .border-slate-800,
+body[data-theme="light"] .border-slate-700,
+body[data-theme="light"] .border-slate-700\/60,
+body[data-theme="light"] .border-slate-700\/40,
+body[data-theme="light"] .border-slate-700\/20 {
+  border-color: #cbd5e1 !important;
+}
+
+body[data-theme="light"] .text-slate-100 {
+  color: #0f172a !important;
+}
+
+body[data-theme="light"] .text-slate-200,
+body[data-theme="light"] .text-slate-300,
+body[data-theme="light"] .text-slate-400 {
+  color: #334155 !important;
+}
+
+body[data-theme="light"] .text-slate-500,
+body[data-theme="light"] .text-slate-600,
+body[data-theme="light"] .text-slate-700 {
+  color: #64748b !important;
+}
+
+body[data-theme="light"] .hover\:text-slate-400:hover,
+body[data-theme="light"] .hover\:text-slate-300:hover,
+body[data-theme="light"] .hover\:text-slate-200:hover {
+  color: #0f172a !important;
+}
+
+body[data-theme="light"] .hover\:bg-slate-600:hover,
+body[data-theme="light"] .hover\:bg-slate-500:hover,
+body[data-theme="light"] .hover\:bg-slate-800\/40:hover,
+body[data-theme="light"] .hover\:bg-slate-800\/20:hover,
+body[data-theme="light"] .hover\:bg-white\/5:hover {
+  background-color: #e2e8f0 !important;
 }
 
 /* ── Remove number input arrows ───────────────────────────────────────────── */

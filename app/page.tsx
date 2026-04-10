@@ -14,14 +14,39 @@ import type { VaultHookReturn } from "@/hooks/useVault";
 import { formatAmount } from "@/utils/formatting";
 
 type Tab = "deposit" | "withdraw" | "goal";
+type Theme = "dark" | "light";
+
+const THEME_STORAGE_KEY = "arc_vault_theme";
 
 export default function Home() {
   const wallet = useWallet();
   const vault  = useVault(wallet.address, wallet.signer, wallet.provider);
   const [activeTab, setActiveTab] = useState<Tab>("goal");
+  const [theme, setTheme] = useState<Theme>("dark");
   // ── Hydration guard: render nothing wallet-related until client mounts ──────
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+
+    const stored = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const prefersLight = window.matchMedia("(prefers-color-scheme: light)").matches;
+    const initialTheme: Theme =
+      stored === "light" || stored === "dark" ? stored : (prefersLight ? "light" : "dark");
+
+    setTheme(initialTheme);
+  }, []);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    document.body.setAttribute("data-theme", theme);
+  }, [theme]);
+
+  const toggleTheme = () => {
+    setTheme((prev) => (prev === "dark" ? "light" : "dark"));
+  };
 
   return (
     <div className="flex flex-col min-h-screen bg-slate-950">
@@ -44,6 +69,18 @@ export default function Home() {
 
           {/* Right: network badge + wallet */}
           <div className="flex items-center gap-3">
+            {mounted ? (
+              <button
+                suppressHydrationWarning
+                onClick={toggleTheme}
+                className="flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/60 px-3 py-1.5 text-xs font-medium text-slate-300 transition hover:border-emerald-500/40 hover:text-emerald-400"
+              >
+                <span>{theme === "dark" ? "☀" : "☾"}</span>
+                <span className="hidden sm:inline">{theme === "dark" ? "Light" : "Dark"}</span>
+              </button>
+            ) : (
+              <div className="h-9 w-20 rounded-xl bg-slate-800 animate-pulse" />
+            )}
             {mounted && wallet.isConnected && wallet.isCorrectNetwork && (
               <div className="hidden sm:flex items-center gap-1.5 rounded-full border border-green-500/20 bg-green-500/10 px-3 py-1 text-xs font-medium text-green-400">
                 <span className="h-1.5 w-1.5 rounded-full bg-green-400 animate-pulse" />
